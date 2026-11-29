@@ -13,8 +13,7 @@ const app = express();
 
 // CORS configuration
 const allowedOrigins = [
-  "https://yarche-six.vercel.app",
-  "https://yarche-frontend.vercel.app",
+  "https://api.yarche.in",
   "http://localhost:3000",
   "http://10.45.11.215:3000",
   "http://192.168.1.39:8081",
