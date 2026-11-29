@@ -1,4 +1,6 @@
+
 require("dotenv").config();
+
 const express = require("express");
 const router = require("./router");
 const adminRouter = require("./router/adminRoute");
@@ -9,30 +11,47 @@ const { initSocket } = require("./socket/socket");
 
 const app = express();
 
-// Static folder
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// CORS configuration
+const allowedOrigins = [
+  "https://yarche.in",
+  "https://www.yarche.in",
+  "http://localhost:3000",
+];
 
-// DB connect
-db();
+const corsOptions = {
+  origin: function (origin, callback) {
+    // Allow requests without an Origin header (e.g. server-to-server)
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    console.log("Blocked CORS Origin:", origin);
+    return callback(new Error("Not allowed by CORS"));
+  },
+
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "adminauthorization",
+  ],
+
+  credentials: true,
+};
 
 // Middleware
+app.use(cors(corsOptions));
 app.use(express.json());
 
-// ✅ ONLY YOUR FRONTEND IP
+// Static uploads
 app.use(
-  cors({
-    origin: [
-      "https://yarche-six.vercel.app/",
-      "https://yarche-frontend.vercel.app",
-      "http://localhost:3000",
-      "http://10.45.11.215:3000",
-      "http://192.168.1.39:8081",
-    ],
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "adminauthorization"],
-    credentials: true,
-  }),
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"))
 );
+
+// Database connection
+db();
 
 // Routes
 app.use(router);
@@ -41,10 +60,9 @@ app.use("/admin", adminRouter);
 // Server start
 const PORT = process.env.PORT || 5000;
 
-// 🔥 IMPORTANT
-
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });
 
+// Socket.IO
 initSocket(server);
